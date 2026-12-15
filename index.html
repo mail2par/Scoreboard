@@ -78,6 +78,21 @@ window.nextGame=()=>mutate(d=>{if(d.game<2)d.game++;});
 window.resetMatch=()=>{if(confirm("เริ่มแมตช์ใหม่และล้างคะแนนทั้งหมด?"))ref.set(fresh());};
 if(mode==="overlay"){document.body.style.background="#0c1c2d";ref.on("value",s=>renderOverlay(s.val()||fresh()));}
 else{app.innerHTML='<div class="wrap"><div class="panel"><h1>เข้าสู่ระบบควบคุมคะแนน</h1><input id="email" type="email" placeholder="อีเมล"><input id="pass" type="password" placeholder="รหัสผ่าน"><button id="login" style="width:100%">เข้าสู่ระบบ</button><p class="status" id="loginStatus">ใช้บัญชีที่สร้างไว้ใน Firebase Authentication</p></div></div>';
-document.getElementById("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword(document.getElementById("email").value,document.getElementById("pass").value);await ref.transaction(v=>v||fresh());listen();}catch(e){document.getElementById("loginStatus").textContent="เข้าสู่ระบบไม่สำเร็จ: "+e.message;}};
+document.getElementById("login").onclick=async()=>{try{await auth.signInWithEmailAndPassword(document.getElementById("email").value,document.getElementById("pass").value);await ref.transaction(v=>v||fresh());listen();}catch(e){document.getElementById("loginStatus").textContent="เข้าสู่ระบบไม่สำเร็จ: "+e.message;}};document.getElementById("forgot").onclick=async()=>{
+ const email=document.getElementById("email").value.trim();
+ const status=document.getElementById("loginStatus");
+
+ if(!email){
+   status.textContent="กรุณากรอกอีเมลก่อนกดลืมรหัสผ่าน";
+   return;
+ }
+
+ try{
+   await auth.sendPasswordResetEmail(email);
+   status.textContent="ส่งลิงก์รีเซ็ตรหัสผ่านแล้ว กรุณาตรวจสอบอีเมล";
+ }catch(e){
+   status.textContent="ส่งอีเมลไม่สำเร็จ: "+e.message;
+ }
+};
 }
 </script></body></html>
